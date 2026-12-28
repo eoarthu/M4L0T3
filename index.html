@@ -591,7 +591,13 @@ $('print').addEventListener('change', async e => {
     for (const v of valores) {
       const b = document.createElement('button');
       b.textContent = v;
-      b.onclick = () => { $('valor').value = v.replace(/R\$\s*/, ''); $('valor').scrollIntoView(); };
+      b.type = 'button'; // está dentro do formulário: não deve salvar ao tocar
+      b.onclick = () => {
+        $('valor').value = v.replace(/R\$\s*/, '');
+        $('achados').innerHTML = '';
+        $('status').textContent = '';
+        $('valor').scrollIntoView({ block: 'center' });
+      };
       $('achados').appendChild(b);
     }
     $('status').textContent = valores.length ? 'Toque no valor certo para preencher.' : 'Nenhum valor encontrado.';
