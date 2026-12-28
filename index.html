@@ -51,6 +51,19 @@
   #aba-backup { display: grid; place-items: center; padding: 0; }
   nav button { background: none; border: 0; color: var(--fraco); }
   nav button[aria-pressed="true"] { background: #393940; color: var(--texto); }
+  .titulo-acao { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
+  .titulo-acao h2 { margin: 0; }
+  #mais-sessao { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+  #manual { margin: 0 0 12px; }
+  .horarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .horarios label { margin: 0; min-width: 0; }
+  #tab-meta .horarios input { min-width: 0; -webkit-appearance: none; appearance: none; }
+  #manual-aviso:empty { display: none; }
+  #manual-salvar { width: 100%; margin-top: 12px; }
+
+  .acoes-backup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #restaurar { width: 100%; }
+
   /* Transições */
   button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
     transition: transform .25s cubic-bezier(.32,.72,0,1), background-color .25s, color .25s, opacity .25s; }
@@ -80,7 +93,20 @@
     <div class="cartao">Ganho de hoje, já sem combustível<strong id="liquido"></strong><span id="detalhe"></span></div>
     <div class="cartao">Ganho por hora<strong id="porhora"></strong></div>
 
-    <h2>Sessões de hoje</h2>
+    <div class="titulo-acao">
+      <h2>Sessões de hoje</h2>
+      <button type="button" id="mais-sessao" aria-label="Inserir sessão manualmente" title="Inserir sessão manualmente" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div id="manual" class="cartao" hidden>
+      <div class="horarios">
+        <label>Início <input id="manual-inicio" type="time"></label>
+        <label>Término <input id="manual-fim" type="time"></label>
+      </div>
+      <p id="manual-aviso" role="status"></p>
+      <button type="button" id="manual-salvar">Adicionar sessão</button>
+    </div>
     <p><button type="button" id="iniciar">Início</button> <button type="button" id="terminar">Término</button></p>
     <ul id="sessoes"></ul>
     <div class="cartao">Tempo total<strong id="tempo"></strong></div>
@@ -94,10 +120,11 @@
 
   <section id="tab-backup" hidden>
   <h2>Backup</h2>
-  <p><button type="button" id="exportar">Salvar planilha</button></p>
-  <label>Restaurar de uma planilha
-    <input type="file" id="importar" accept=".csv,text/csv">
-  </label>
+  <div class="acoes-backup">
+    <button type="button" id="exportar">Salvar planilha</button>
+    <button type="button" id="abrir-importar">Restaurar</button>
+  </div>
+  <input type="file" id="importar" accept=".csv,text/csv" hidden>
   <p id="aviso-restaurar" role="status"></p>
   <button type="button" id="restaurar" hidden>Restaurar agora</button>
   </section>
@@ -117,6 +144,7 @@
       <select id="tipo">
         <option>Uber</option>
         <option>99</option>
+        <option>Particular</option>
         <option>Combustível</option>
         <option>Manutenção</option>
         <option>Outro gasto</option>
@@ -146,7 +174,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const CHAVE = 'meus-ganhos';
-const GANHOS = ['Uber', '99'];
+const GANHOS = ['Uber', '99', 'Particular'];
 const moeda = centavos => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -276,6 +304,48 @@ function mostrarSessoes() {
   }
 }
 
+$('mais-sessao').addEventListener('click', () => {
+  const abrir = $('manual').hidden;
+  $('manual').hidden = !abrir;
+  $('mais-sessao').setAttribute('aria-expanded', abrir);
+  $('manual-aviso').textContent = '';
+});
+
+// Monta a sessão com os horários de hoje, inclusive futuros (para simulações).
+// Se o término for "antes" do início, a sessão atravessa a meia-noite.
+function sessaoManual(horaInicio, horaFim) {
+  if (!horaInicio || !horaFim) return 'Preencha o início e o término.';
+  if (horaInicio === horaFim) return 'O início e o término não podem ser iguais.';
+  const em = texto => {
+    const [h, m] = texto.split(':').map(Number);
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+  };
+  const inicio = em(horaInicio), fim = em(horaFim);
+  if (fim < inicio) {
+    if (fim <= new Date()) inicio.setDate(inicio.getDate() - 1);
+    else fim.setDate(fim.getDate() + 1);
+  }
+  const s = { inicio: inicio.getTime(), fim: fim.getTime() };
+  const ocupadas = cfg.inicio ? [...cfg.sessoes, { inicio: cfg.inicio, fim: Date.now() }] : cfg.sessoes;
+  if (ocupadas.some(o => s.inicio < o.fim && s.fim > o.inicio)) return 'Esse horário se sobrepõe a outra sessão.';
+  return s;
+}
+
+$('manual-salvar').addEventListener('click', () => {
+  virarDia();
+  const s = sessaoManual($('manual-inicio').value, $('manual-fim').value);
+  if (typeof s === 'string') { $('manual-aviso').textContent = s; return; }
+  cfg.sessoes.push(s);
+  cfg.sessoes.sort((a, b) => a.inicio - b.inicio);
+  gravarMeta();
+  $('manual-inicio').value = $('manual-fim').value = $('manual-aviso').textContent = '';
+  $('manual').hidden = true;
+  $('mais-sessao').setAttribute('aria-expanded', false);
+  mostrarMeta();
+});
+
 $('iniciar').addEventListener('click', () => {
   virarDia();
   if (cfg.inicio) return;
@@ -344,7 +414,7 @@ $('form').addEventListener('submit', e => {
   mostrar();
 });
 
-const TIPOS = ['Uber', '99', 'Combustível', 'Manutenção', 'Outro gasto'];
+const TIPOS = ['Uber', '99', 'Particular', 'Combustível', 'Manutenção', 'Outro gasto'];
 const NOME = 'malote.csv';
 
 function gerarCSV() {
@@ -384,6 +454,8 @@ $('exportar').addEventListener('click', async () => {
   link.click();
   link.remove();
 });
+
+$('abrir-importar').addEventListener('click', () => $('importar').click());
 
 $('importar').addEventListener('change', async e => {
   const arquivo = e.target.files[0];
