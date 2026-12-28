@@ -64,6 +64,16 @@
   .acoes-backup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #restaurar { width: 100%; }
 
+  /* Nada pode passar da largura da tela (o campo de data do iPhone tende a estourar) */
+  html, body { overflow-x: hidden; overflow-x: clip; }
+  body { width: 100%; -webkit-text-size-adjust: 100%; }
+  input, select { min-width: 0; max-width: 100%; }
+  input[type="date"], input[type="time"] { display: block; -webkit-appearance: none; appearance: none; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  .totais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .totais strong { overflow-wrap: anywhere; }
+  li span { min-width: 0; }
+
   /* Transições */
   button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
     transition: transform .25s cubic-bezier(.32,.72,0,1), background-color .25s, color .25s, opacity .25s; }
