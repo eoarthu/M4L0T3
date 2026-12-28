@@ -16,16 +16,16 @@
   html { background: #151518; }
   body { font-family: -apple-system, system-ui, sans-serif; color: var(--texto); margin: 0 auto; max-width: 600px; min-height: 100vh;
     padding: calc(16px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, #26262c, #151518 70%) fixed; }
+    background: linear-gradient(180deg, var(--topo, #26262c), #151518 70%) fixed; }
   h1 { font-size: 28px; margin: 4px 0 16px; }
   h2 { font-size: 13px; font-weight: 600; color: var(--fraco); text-transform: uppercase; letter-spacing: .08em; margin: 28px 0 10px; }
   label { display: block; margin-top: 12px; font-size: 14px; color: var(--fraco); }
   input, select, button { font: inherit; font-size: 16px; color: var(--texto); min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--borda); }
   input, select { width: 100%; margin-top: 6px; background: #1d1d21; }
-  button { background: linear-gradient(180deg, #43434b, #35353c); font-weight: 600; cursor: pointer; }
+  button { background: linear-gradient(180deg, color-mix(in srgb, var(--acento, #43434b) 30%, #43434b), color-mix(in srgb, var(--acento, #35353c) 22%, #35353c)); font-weight: 600; cursor: pointer; }
   button:disabled { opacity: .35; }
   :focus-visible { outline: 2px solid #c9c9d1; outline-offset: 2px; }
-  form > button { width: 100%; margin-top: 16px; background: linear-gradient(180deg, #e4e4e9, #bdbdc5); color: #17171a; border: 0; }
+  form > button { width: 100%; margin-top: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--acento, #e4e4e9) 16%, #e4e4e9), color-mix(in srgb, var(--acento, #bdbdc5) 28%, #bdbdc5)); color: #17171a; border: 0; }
   #iniciar, #terminar { width: calc(50% - 4px); }
   .totais { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .totais div, .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; box-shadow: 0 6px 18px #0004; }
@@ -46,11 +46,11 @@
   #status { font-size: 13px; color: var(--fraco); margin: 8px 0 0; }
   #status:empty { display: none; }
   #achados button { margin: 8px 8px 0 0; }
-  nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 48px; gap: 8px; max-width: 600px; margin: 0 auto;
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px 44px; gap: 4px; max-width: 600px; margin: 0 auto;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 10; background: #1b1b1f; border-top: 1px solid var(--borda); }
-  #aba-backup { display: grid; place-items: center; padding: 0; }
-  nav button { background: none; border: 0; color: var(--fraco); }
-  nav button[aria-pressed="true"] { background: #393940; color: var(--texto); }
+  #aba-backup, #aba-estilo { display: grid; place-items: center; padding: 0; }
+  nav button { background: none; border: 0; color: var(--fraco); white-space: nowrap; padding-left: 2px; padding-right: 2px; font-size: clamp(13px, 4vw, 16px); }
+  nav button[aria-pressed="true"] { background: color-mix(in srgb, var(--acento, #393940) 30%, #393940); color: var(--texto); }
   .titulo-acao { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
   .titulo-acao h2 { margin: 0; }
   #mais-sessao { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
@@ -74,6 +74,11 @@
   .totais strong { overflow-wrap: anywhere; }
   li span { min-width: 0; }
 
+  #roda { position: relative; width: min(240px, 100%); aspect-ratio: 1; margin: 4px auto 16px; border-radius: 50%; touch-action: none; cursor: pointer;
+    background: radial-gradient(circle closest-side, #fff, #fff0), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  #marcador { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #000a; pointer-events: none; }
+  #cor-padrao { display: block; margin: 0 auto; }
+
   /* Transições */
   button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
     transition: transform .25s cubic-bezier(.32,.72,0,1), background-color .25s, color .25s, opacity .25s; }
@@ -96,11 +101,14 @@
     <button type="button" id="aba-backup" aria-pressed="false" aria-label="Backup" title="Backup">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>
     </button>
+    <button type="button" id="aba-estilo" aria-pressed="false" aria-label="Personalização" title="Personalização">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
   </nav>
 
   <section id="tab-meta" hidden>
     <div class="cartao">Falta para a meta<strong id="falta"></strong><span id="previsao"></span><progress id="progresso" max="1" value="0" aria-label="Progresso da meta"></progress></div>
-    <div class="cartao">Ganho de hoje, já sem combustível<strong id="liquido"></strong><span id="detalhe"></span></div>
+    <div class="cartao">Ganho de hoje, já sem combustível e aluguel<strong id="liquido"></strong><span id="detalhe"></span></div>
     <div class="cartao">Ganho por hora<strong id="porhora"></strong></div>
 
     <div class="titulo-acao">
@@ -126,6 +134,7 @@
     <label>Km rodados hoje <input id="km" inputmode="decimal"></label>
     <label>Consumo do carro (km por litro) <input id="kmpl" inputmode="decimal"></label>
     <label>Preço do litro (R$) <input id="preco" inputmode="decimal"></label>
+    <label>Diária do aluguel do carro (R$) <input id="diaria" inputmode="decimal"></label>
   </section>
 
   <section id="tab-backup" hidden>
@@ -137,6 +146,14 @@
   <input type="file" id="importar" accept=".csv,text/csv" hidden>
   <p id="aviso-restaurar" role="status"></p>
   <button type="button" id="restaurar" hidden>Restaurar agora</button>
+  </section>
+
+  <section id="tab-estilo" hidden>
+    <h2>Cor do gradiente</h2>
+    <div class="cartao">
+      <div id="roda" role="img" aria-label="Círculo de cores"><span id="marcador" hidden></span></div>
+      <button type="button" id="cor-padrao">Voltar ao cinza</button>
+    </div>
   </section>
 
   <section id="tab-lanc">
@@ -207,8 +224,8 @@ function gravar() {
 
 // Meta do dia. Os campos ficam guardados como o usuário digitou.
 const CHAVE_META = 'meus-ganhos-meta';
-const CAMPOS = ['meta', 'km', 'kmpl', 'preco'];
-const vazio = { meta: '', km: '', kmpl: '', preco: '', dia: '', sessoes: [], inicio: 0 };
+const CAMPOS = ['meta', 'km', 'kmpl', 'preco', 'diaria'];
+const vazio = { meta: '', km: '', kmpl: '', preco: '', diaria: '', dia: '', sessoes: [], inicio: 0 };
 let cfg = { ...vazio };
 try { cfg = { ...vazio, ...JSON.parse(localStorage.getItem(CHAVE_META)) }; } catch {}
 
@@ -237,13 +254,14 @@ function calcularMeta() {
   const bruto = itens.filter(i => i.data === dia && GANHOS.includes(i.tipo)).reduce((t, i) => t + i.centavos, 0);
   const kmpl = numero(cfg.kmpl);
   const combustivel = kmpl ? Math.round(numero(cfg.km) / kmpl * numero(cfg.preco) * 100) : 0;
-  const liquido = bruto - combustivel;
+  const aluguel = paraCentavos(cfg.diaria) || 0;
+  const liquido = bruto - combustivel - aluguel;
   const horas = tempoTotal() / 3600000;
   const porHora = horas >= 0.25 ? liquido / horas : null;
   const meta = paraCentavos(cfg.meta);
   const falta = meta ? Math.max(meta - liquido, 0) : null;
   const msRestantes = falta && porHora > 0 ? falta / porHora * 3600000 : null;
-  return { bruto, combustivel, liquido, porHora, meta, falta, msRestantes };
+  return { bruto, combustivel, aluguel, liquido, porHora, meta, falta, msRestantes };
 }
 
 function mostrarMeta() {
@@ -253,11 +271,12 @@ function mostrarMeta() {
   $('falta').textContent = r.meta === null ? 'Defina sua meta' : r.falta === 0 ? 'Meta batida!' : moeda(r.falta);
   $('previsao').textContent = r.falta === 0 || r.meta === null ? ''
     : r.msRestantes === null ? 'Tempo restante: aparece após 15 min de trabalho com ganho positivo.'
-    : `Faltam cerca de ${horasMin(r.msRestantes)} (se continuar agora, até ${new Date(Date.now() + r.msRestantes).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
+    : `Faltam cerca de ${horasMin(r.msRestantes)}` + (cfg.sessoes.some(s => s.fim > Date.now()) ? '' // simulação: sem previsão de horário
+      : ` (se continuar agora, até ${hora(Date.now() + r.msRestantes)})`);
   $('progresso').value = r.meta ? Math.min(Math.max(r.liquido / r.meta, 0), 1) : 0;
   $('liquido').textContent = moeda(r.liquido);
-  $('detalhe').textContent = faltaDados ? 'Preencha consumo e preço do litro para descontar o combustível.'
-    : `Recebido ${moeda(r.bruto)} - combustível ${moeda(r.combustivel)}`;
+  $('detalhe').textContent = faltaDados ? `Preencha consumo e preço do litro para descontar o combustível. Aluguel descontado: ${moeda(r.aluguel)}.`
+    : `Recebido ${moeda(r.bruto)} - combustível ${moeda(r.combustivel)} - aluguel ${moeda(r.aluguel)}`;
   $('porhora').textContent = r.porHora === null ? '-' : moeda(r.porHora);
   $('tempo').textContent = horasMin(tempoTotal());
   $('iniciar').disabled = Boolean(cfg.inicio);
@@ -372,9 +391,9 @@ $('terminar').addEventListener('click', () => {
   mostrarMeta();
 });
 
-for (const aba of ['lanc', 'meta', 'backup']) {
+for (const aba of ['lanc', 'meta', 'backup', 'estilo']) {
   $('aba-' + aba).addEventListener('click', () => {
-    for (const outra of ['lanc', 'meta', 'backup']) {
+    for (const outra of ['lanc', 'meta', 'backup', 'estilo']) {
       $('tab-' + outra).hidden = outra !== aba;
       $('aba-' + outra).setAttribute('aria-pressed', outra === aba);
     }
@@ -494,6 +513,57 @@ $('importar').addEventListener('change', async e => {
 });
 
 $('abrir-print').addEventListener('click', () => $('print').click());
+
+// Personalização. Para novas opções, acrescente campos em "estilo".
+const CHAVE_ESTILO = 'meus-ganhos-estilo';
+let estilo = { cor: null }; // cor: { matiz: 0-360, saturacao: 0-1 }, ou null para o cinza padrão
+try { estilo = { ...estilo, ...JSON.parse(localStorage.getItem(CHAVE_ESTILO)) }; } catch {}
+
+// Mistura a cor escolhida com o fundo escuro, para o gradiente ficar suave e o texto legível.
+function misturar({ matiz, saturacao }, peso) {
+  const canal = n => {
+    const k = (n + matiz / 60) % 6;
+    const puro = 255 * (1 - saturacao * Math.max(0, Math.min(k, 4 - k, 1)));
+    return Math.round(puro * peso + 21 * (1 - peso));
+  };
+  return `rgb(${canal(5)}, ${canal(3)}, ${canal(1)})`;
+}
+
+function aplicarEstilo() {
+  const cor = estilo.cor;
+  const topo = cor ? misturar(cor, 0.3) : '#26262c';
+  // Cor cheia, usada em pequena proporção nos botões (ver CSS).
+  if (cor) document.documentElement.style.setProperty('--acento', misturar(cor, 1));
+  else document.documentElement.style.removeProperty('--acento');
+  document.documentElement.style.setProperty('--topo', topo);
+  document.querySelector('meta[name="theme-color"]').content = topo;
+  $('marcador').hidden = !cor;
+  if (cor) {
+    const angulo = cor.matiz * Math.PI / 180;
+    $('marcador').style.left = `${50 + 50 * cor.saturacao * Math.sin(angulo)}%`;
+    $('marcador').style.top = `${50 - 50 * cor.saturacao * Math.cos(angulo)}%`;
+  }
+}
+
+function gravarEstilo() {
+  try { localStorage.setItem(CHAVE_ESTILO, JSON.stringify(estilo)); } catch {}
+}
+
+function escolherCor(e) {
+  const r = $('roda').getBoundingClientRect();
+  const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+  estilo.cor = {
+    matiz: (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360,
+    saturacao: Math.min(Math.hypot(dx, dy) / (r.width / 2), 1),
+  };
+  aplicarEstilo();
+  gravarEstilo();
+}
+
+$('roda').addEventListener('pointerdown', e => { $('roda').setPointerCapture(e.pointerId); escolherCor(e); });
+$('roda').addEventListener('pointermove', e => { if ($('roda').hasPointerCapture(e.pointerId)) escolherCor(e); });
+$('cor-padrao').addEventListener('click', () => { estilo.cor = null; aplicarEstilo(); gravarEstilo(); });
+aplicarEstilo();
 
 // Leitura de print: a biblioteca só é baixada quando essa opção é usada.
 function carregarLeitor() {
